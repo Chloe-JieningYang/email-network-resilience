@@ -19,6 +19,31 @@ def _save(fig, path: Path) -> None:
     plt.close(fig)
 
 
+def plot_department_communities(graph, membership: dict[int, int], output_dir: Path) -> None:
+    """Show how each department's employees with email ties are distributed."""
+    output_dir.mkdir(parents=True, exist_ok=True)
+    departments = sorted({graph.nodes[node]['department'] for node in membership})
+    fig, ax = plt.subplots(figsize=(8, max(4, len(departments) * 0.22)), layout='constrained')
+    if membership:
+        dept_index = {dept: index for index, dept in enumerate(departments)}
+        matrix = np.zeros((len(departments), max(membership.values()) + 1), dtype=int)
+        for node, community in membership.items():
+            matrix[dept_index[graph.nodes[node]['department']], community] += 1
+        shares = matrix / matrix.sum(axis=1, keepdims=True)
+        image = ax.imshow(shares, cmap='viridis', vmin=0, vmax=1, aspect='auto', interpolation='nearest')
+        fig.colorbar(image, ax=ax, label='Share of department members with email ties')
+        ax.set_xticks(range(matrix.shape[1]))
+        ax.set_yticks(range(len(departments)), departments, fontsize=8)
+    else:
+        ax.text(0.5, 0.5, 'No employees with observed email ties',
+                ha='center', va='center', transform=ax.transAxes)
+        ax.set_xticks([])
+        ax.set_yticks([])
+    ax.set(xlabel='Detected community', ylabel='Formal department',
+           title='Department membership and email communities')
+    _save(fig, output_dir / 'department_communities.png')
+
+
 def plot_analysis(
     sizes: list[Row], contacts: list[Row], dependence: list[Row],
     rankings: list[Row], output_dir: Path,

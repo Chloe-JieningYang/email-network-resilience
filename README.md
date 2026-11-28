@@ -70,3 +70,45 @@ metric prevents denominator changes from hiding lost employees. Random bands
 show ±1 sample standard deviation across trials, not confidence intervals.
 Reachability is exact: SCC condensation preserves employee paths, and department
 labels only filter endpoint pairs. This is not department-graph reachability.
+
+## Milestone 2 community analysis and backup-edge handoff (Jiening)
+
+```bash
+python -m src.run_communities
+```
+
+By default the command reads the same bundled directed email graph and labels,
+and writes to `results/milestone2-jiening/`. Use `--edges PATH`, `--labels PATH`,
+or `--output-dir PATH` to override those locations. The input format is the same
+as in the Milestone 1 analysis.
+
+| Parameter | Default | Meaning |
+| --- | --- | --- |
+| `--seeds SEED [SEED ...]` | `0 1 2 3 4` | Distinct nonnegative integers. The first seed supplies the heatmap and candidate ranking. The others check sensitivity to seed choice. |
+| `--min-edges N` | 5 | Positive integer. Minimum observed directed edges for a department pair to be eligible. |
+| `--candidate-pairs N` | 10 | Positive integer. Maximum number of eligible ordered department pairs to consider for backups. |
+| `--cases N` | 2 | Positive integer. Maximum number of eligible pairs to inspect by removing their main contact. |
+
+Directed, unweighted Louvain uses network edges alone. The seed summary reports
+adjusted Rand index against department labels, and how many cross-department
+edges remain within a detected community. Community assignments and heatmap row
+shares use employees with at least one email tie. The case table counts direct
+edges before and after removing a main contact. It compares reachability in both
+graphs using the same surviving employee endpoints.
+The file `community_metadata.json` records input hashes and experiment settings.
+
+The two candidate CSVs in `tables/` have the same set of directed nonedges and
+the header `source_employee,target_employee`. Each candidate connects employees
+with observed email ties in an eligible department pair, avoiding that pair's
+main contact. The department ranking cycles through pairs in the existing
+dependence order. Within each pair it prefers a sender with more incoming
+department-internal edges and a receiver with more outgoing department-internal
+edges, using numeric employee IDs to break ties. The community ranking moves
+cross-community candidates to the front and preserves relative order within
+each group.
+
+Bruce can use the first `k` rows of each ranking and sample `k` edges uniformly
+without replacement from the shared candidate set for the random baseline.
+Use the same preselected removal and surviving endpoint pairs for all variants.
+The case table and candidate lists refer to the original graph and can be used
+to evaluate independent backup paths downstream.
