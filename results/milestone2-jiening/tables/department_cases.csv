@@ -1,0 +1,3 @@
+source_department,target_department,removed_employee,direct_edges_before,direct_edges_after,eligible_surviving_employee_pairs,reachable_surviving_employee_pairs_before,reachable_surviving_employee_pairs_after
+32,14,971,27,0,736,637,630
+24,35,163,8,0,65,52,52

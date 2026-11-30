@@ -1,0 +1,26 @@
+{
+  "inputs": {
+    "edges": {
+      "path": "data/raw/email-Eu-core.txt",
+      "sha256": "23e0ca0bce21a053025e78f7e9691ac9210ae806a0689bd5edff3c3bac572d4c"
+    },
+    "labels": {
+      "path": "data/raw/email-Eu-core-department-labels.txt",
+      "sha256": "91a089f21ee35eb224066456fa5322c8ad57c0f07b2da7a58a3220c72b5d54b5"
+    }
+  },
+  "networkx": "3.4.2",
+  "reference_seed": 0,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "louvain_resolution": 1,
+  "min_edges": 5,
+  "candidate_department_pair_limit": 10,
+  "case_limit": 2,
+  "candidate_pool_size": 2227
+}

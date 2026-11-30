@@ -112,3 +112,31 @@ without replacement from the shared candidate set for the random baseline.
 Use the same preselected removal and surviving endpoint pairs for all variants.
 The case table and candidate lists refer to the original graph and can be used
 to evaluate independent backup paths downstream.
+
+## Milestone 2 backup-path evaluation (Bruce)
+
+From the repository root run `python -m src.run_communities`, then
+`python -m src.run_backups`. The second command takes no arguments. It writes
+the trial table and comparison figure to `results/milestone2-bruce/`.
+
+For each case we fix the surviving endpoints and count directed paths on the
+full employee graph. Splitting each employee into an entry and exit with unit
+capacity limits shared intermediaries. Starting at the sender's exit and
+ending at the receiver's entry allows the endpoints to be shared. Each email
+edge also has unit capacity. After one augmenting path, a second search in the
+residual graph tests whether two internally disjoint paths exist.
+
+We add ten edges before removing the case's main contact. Each ranked strategy
+takes its first ten candidates across all selected department pairs. Random
+trials sample ten distinct edges from the identical pool using seeds 0–29.
+The figure reports counts, with one sample standard deviation for random trials.
+
+**Presentation notes.** For departments 24 → 35, removing employee 163 left
+all 52 previously reachable surviving pairs connected. Yet the number with two
+independent paths fell from 26 to 13. Both ranked strategies left that count
+at 13, while random additions averaged 16.03. For departments 32 → 14, the
+corresponding counts were 602 before removal, 595 after removal, 595 with
+either ranking, and 610.10 with random additions. A new edge can also benefit
+pairs that originally lacked a backup. These counts measure structural options
+in two department pairs at one budget. The data do not show how employees
+would actually communicate after a colleague leaves.
