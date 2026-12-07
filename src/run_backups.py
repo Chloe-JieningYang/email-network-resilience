@@ -1,3 +1,9 @@
+"""Backup-path check for the case-study department pairs.
+
+Adds candidate edges, removes the main contact, and counts employee pairs that
+still have two internally disjoint paths: python -m src.run_backups
+"""
+
 import csv
 import random
 from pathlib import Path
@@ -12,8 +18,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plot
 
 projectRoot = Path(__file__).resolve().parents[1]
-tableDirectory = projectRoot / "results/milestone2-jiening/tables"
-outputDirectory = projectRoot / "results/milestone2-bruce"
+tableDirectory = projectRoot / "results/milestone2-communities/tables"
+outputDirectory = projectRoot / "results/milestone2-backups"
 
 
 def readRows(name):
@@ -31,6 +37,8 @@ def readEdges(name):
 
 
 def buildFlowGraph(graph):
+    # Split each employee v into v_in = 2v and v_out = 2v + 1 so that
+    # node-disjoint paths become edge-disjoint paths.
     result = network.DiGraph()
     for employee in graph:
         result.add_edge(2 * employee, 2 * employee + 1)
@@ -40,6 +48,8 @@ def buildFlowGraph(graph):
 
 
 def countPaths(flowGraph, source, target):
+    # Two rounds of augmenting paths (Ford-Fulkerson with unit capacities).
+    # Returns 0, 1, or 2; the residual edges are restored before returning.
     start = 2 * source + 1
     end = 2 * target
     try:

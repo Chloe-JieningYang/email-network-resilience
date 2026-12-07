@@ -256,7 +256,7 @@ def main(argv=None) -> None:
         print('spreading...')
         spreading(graph, args.output_dir)
     (args.output_dir / 'summary.json').write_text(json.dumps(summary, indent=2, default=_as_native) + '\n')
-    print(f'Wrote Milestone 2 extended results to {args.output_dir.resolve()}')
+    print(f'Wrote extended results to {args.output_dir.resolve()}')
 
 
 if __name__ == '__main__':

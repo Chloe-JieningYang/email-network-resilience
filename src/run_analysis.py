@@ -1,4 +1,4 @@
-"""Export Jiening's Milestone 1 analysis: python -m src.run_analysis."""
+"""Baseline analysis (summary, rankings, dependence): python -m src.run_analysis."""
 
 import argparse
 import csv

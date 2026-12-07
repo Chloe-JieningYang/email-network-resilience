@@ -19,7 +19,7 @@ The raw SNAP files are already under `data/raw/`; no network access is required.
 
 ## Reproduce analyses
 
-### Milestone 1 baselines
+### Baseline analysis
 
 ```bash
 python -m src.run_analysis
@@ -39,7 +39,7 @@ Both input files are two nonnegative integer columns (`source target` or
 input hashes, and runs contact / betweenness / random removals at
 0%, 1%, 2%, 5%, and 10% (counts rounded down). Random seeds are 0–29.
 
-### Milestone 2 communities and original backup handoff
+### Communities and backup-path case studies
 
 ```bash
 python -m src.run_communities
@@ -54,17 +54,17 @@ python -m src.run_backups
 | `--cases` | `2` | Department pairs written to the case table |
 
 `run_backups` takes no arguments. It reads
-`results/milestone2-jiening/tables/` and writes
-`results/milestone2-bruce/backup_trials.csv` plus `backup_paths.png`.
+`results/milestone2-communities/tables/` and writes
+`results/milestone2-backups/backup_trials.csv` plus `backup_paths.png`.
 
 Optional C++ cross-check of every eligible department pair (dominator trees):
 
 ```bash
 c++ -O2 -std=c++17 src/run_department_validation.cpp -o /tmp/validate_pairs
-/tmp/validate_pairs > results/milestone2-bruce/department_validation.csv
+/tmp/validate_pairs > results/milestone2-backups/department_validation.csv
 ```
 
-### Lecture-aligned Milestone 2 extensions
+### Extended experiments
 
 ```bash
 python -m src.run_milestone2
@@ -101,5 +101,5 @@ probability $T$.
 
 ## Report
 
-IEEE final report sources are under `Latex Milestone 2 Template/`.
-Build with `pdflatex milestone2_report.tex` from that directory.
+The IEEE report source is `report/milestone2_report.tex` (figures in
+`report/figures/`). Build with `pdflatex milestone2_report.tex` from that folder.

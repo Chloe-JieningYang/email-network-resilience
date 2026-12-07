@@ -30,7 +30,11 @@ def _safe_inverse(values: np.ndarray) -> np.ndarray:
 
 def netmf_embedding(adjacency: np.ndarray, dimensions: int = 32, window: int = 5,
                     negative: float = 1.0) -> np.ndarray:
-    """NetMF / DeepWalk closed-form embedding."""
+    """NetMF closed-form DeepWalk embedding (Qiu et al. 2018).
+
+    Builds vol(G)/(bT) * sum_{r=1..T} P^r D^-1, takes log(max(., 1)) and
+    keeps the top `dimensions` singular vectors.
+    """
     degree = adjacency.sum(axis=1)
     inverse = _safe_inverse(degree)
     transition = inverse[:, None] * adjacency
@@ -151,7 +155,7 @@ class BackupCase:
 
 
 def _heuristic_order(graph: nx.DiGraph, pool: list[Edge]) -> list[Edge]:
-    """Milestone 2 ranking: well-connected sender inside A, receiver inside B."""
+    """Contact heuristic: sender active inside A, receiver active inside B."""
     departments = nx.get_node_attributes(graph, 'department')
     incoming, outgoing = Counter(), Counter()
     for source, target in graph.edges:
@@ -178,7 +182,7 @@ def run_backup_case(graph: nx.DiGraph, case: tuple[int, int, int], scores: dict[
         return sorted(pool, key=lambda edge: (-matrix[edge], edge))
 
     orders = {
-        'heuristic (M2)': _heuristic_order(graph, pool),
+        'contact heuristic': _heuristic_order(graph, pool),
         'adamic_adar': by_score('adamic_adar'),
         'embedding': by_score('embedding'),
     }

@@ -1,4 +1,6 @@
-// Run from the repository root. See the CSV header for the output schema.
+// Cross-check of department_pair_validation: for every department pair with
+// at least 5 direct edges, count reachable and two-path employee pairs before
+// and after removing the pair's top contact. Run from the repository root.
 #include <algorithm>
 #include <cstdio>
 #include <fstream>
@@ -19,6 +21,8 @@ struct Counts {
     int reachable = 0, independent = 0;
 };
 
+// Counts targets reachable from `source`, and those with two internally
+// disjoint paths, while ignoring node `removed` (-1 for none).
 Counts measure(const Graph& graph, int source, const vector<int>& targets, int removed) {
     int size = graph.department.size();
     vector<int> order, position(size, -1);
@@ -33,7 +37,8 @@ Counts measure(const Graph& graph, int source, const vector<int>& targets, int r
     reverse(order.begin(), order.end());
     for (int i = 0; i < int(order.size()); ++i) position[order[i]] = i;
 
-    // Immediate dominators: each ancestor lies on every route from source.
+    // Immediate dominators by the iterative Cooper-Harvey-Kennedy method,
+    // using reverse postorder positions to intersect predecessors.
     vector<int> parent(size, -1);
     parent[source] = source;
     bool changed = true;

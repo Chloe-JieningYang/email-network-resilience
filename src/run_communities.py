@@ -28,7 +28,7 @@ def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--edges', type=Path, default=RAW_DIR / 'email-Eu-core.txt')
     parser.add_argument('--labels', type=Path, default=RAW_DIR / 'email-Eu-core-department-labels.txt')
-    parser.add_argument('--output-dir', type=Path, default=ROOT / 'results' / 'milestone2-jiening')
+    parser.add_argument('--output-dir', type=Path, default=ROOT / 'results' / 'milestone2-communities')
     parser.add_argument('--seeds', type=int, nargs='+', default=list(range(5)))
     parser.add_argument('--min-edges', type=int, default=5)
     parser.add_argument('--candidate-pairs', type=int, default=10)

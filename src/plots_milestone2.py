@@ -1,4 +1,4 @@
-"""Figures for the Milestone 2 lecture-aligned experiments."""
+"""Figures for the extended Milestone 2 experiments."""
 
 from pathlib import Path
 

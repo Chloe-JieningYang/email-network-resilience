@@ -82,6 +82,7 @@ def network_statistics(graph: nx.DiGraph, model: str, seed: int | str = '') -> R
 
 
 def compare_null_models(graph: nx.DiGraph, seeds) -> list[Row]:
+    """Observed network first, then one row per null model and seed."""
     rows = [network_statistics(graph, 'observed')]
     for seed in seeds:
         rows.append(network_statistics(degree_preserving(graph, seed), 'degree-preserving', seed))
