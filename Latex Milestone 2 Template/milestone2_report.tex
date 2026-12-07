@@ -1,0 +1,257 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{url}
+
+\begin{document}
+
+\title{Who Connects the Departments?\\Dependence and Resilience in the SNAP email-Eu-core Network}
+
+\author{
+\IEEEauthorblockN{Jiening Yang}
+\IEEEauthorblockA{\textit{Department of Electrical and Computer Engineering} \\
+\textit{Carnegie Mellon University}\\
+Pittsburgh, PA, USA \\
+jieningy@andrew.cmu.edu}
+\and
+\IEEEauthorblockN{Yikang Cheng}
+\IEEEauthorblockA{\textit{Department of Electrical and Computer Engineering} \\
+\textit{Carnegie Mellon University}\\
+Pittsburgh, PA, USA \\
+yikangc@andrew.cmu.edu}
+}
+
+\maketitle
+
+\begin{abstract}
+We study dependence and resilience in the SNAP email-Eu-core network of 1{,}005 employees in 42 departments. Milestone~1 measured department-pair dependence and compared random removal with contact and betweenness targeting. Here we add path redundancy (Menger / dominators), percolation robustness, link prediction for backup edges, configuration-model nulls, Motter--Lai cascades, and SIR information spread. Direct dependence flags many department pairs, but removing each pair's main contact destroys backup paths in only 61 of 673 pairs with at least five edges. Employees who cause the largest backup losses overlap little with the betweenness ranking. The network tolerates random removal well (Molloy--Reed $f_c\approx 0.98$) and loses cross-department reachability faster under betweenness attacks. At low capacity tolerance, hub departures trigger large overload cascades. For departments $24\to 35$, removing employee 163 cuts SIR recovery at $T=0.2$ from 92\% to 67\% while leaving all pairs reachable. Adding a few predicted links to one damaged pair restores backups; spreading the same budget across many pairs does not.
+\end{abstract}
+
+\begin{IEEEkeywords}
+organizational networks, path redundancy, percolation, link prediction, SIR, cascading failures
+\end{IEEEkeywords}
+
+\section{Introduction and Motivation}
+Departments communicate through employees. If most emails between two departments involve the same person, that departure looks costly when we only count direct ties. Other employees may still reach each other through indirect paths, so the risk depends on the path structure as well.
+
+We use SNAP's \textit{email-Eu-core} network~\cite{snap-email}. The main question is which employees connect departments in the path sense, and how often high direct dependence is misleading. In Milestone~1 we measured dependence, ranked employees by external contacts and directed betweenness, and compared targeted removal with random removal. This report keeps those results and adds tools from the course: disjoint paths and dominators, Molloy--Reed percolation and $S(f)$ curves, Louvain communities and link prediction, Motter--Lai overload cascades, and SIR bond percolation.
+
+Two concrete gaps motivate the extensions. First, reachability can stay intact after a removal while the number of pairs with two independent paths falls sharply. Second, the same removal can lower the chance that information seeded in one department reaches another under SIR dynamics.
+
+\section{Previous Work}
+Albert et al.~\cite{albert2000error} showed that heterogeneous networks can tolerate random failures and break under hub attacks. We use the same random-versus-targeted comparison on this email digraph and track the giant component, cross-department reachability, and two-path redundancy.
+
+Newman~\cite{newman2002spread,newman2003structure} links SIR final size to bond percolation and gives generating-function results for configuration models. We use the Molloy--Reed criterion~\cite{cohen2000resilience} for a random-failure threshold and Newman's single-seed outbreak size as a degree-sequence baseline for department-to-department spread.
+
+Brandes~\cite{brandes2001faster} gives an exact betweenness algorithm. We compare betweenness with contact counts and with path-criticality scores from dominator trees. By Menger's theorem, a pair has two internally disjoint paths exactly when no single intermediate employee separates them; that is our backup metric.
+
+Liben-Nowell and Kleinberg~\cite{liben2007link} introduced neighborhood link predictors. Adamic--Adar and resource allocation remain strong baselines. Qiu et al.~\cite{qiu2018netmf} give a closed-form matrix factorization for DeepWalk-style embeddings (NetMF), which we use as a walk-based score without sampling walks. Yin et al.~\cite{yin2017local} recover communities on email-Eu-core; we keep the given department labels and ask how detected communities and predicted links relate to inter-department backups.
+
+Motter and Lai~\cite{motter2002cascade} model cascading overload after removals. We apply their capacity rule with a shortest-path load on the email graph to see whether critical departures cause secondary failures.
+
+\section{Approach}
+
+\subsection{Dataset and Network}
+Email-Eu-core has 1{,}005 employees, 42 anonymous departments, and 25{,}571 directed edges. An edge means at least one email was sent, not how many. After removing 642 self-loops we keep 24{,}929 edges, of which 16{,}284 are cross-department. All labeled employees stay in the graph, including 19 isolates. The largest weak and strong components have 986 and 803 employees. All paths are employee-level directed walks; we do not aggregate departments into a coarser graph.
+
+\subsection{Direct Dependence and Communities}
+For ordered departments $(A,B)$ with edge set $E_{AB}$,
+\begin{equation}
+D_{AB}=\max_{v\in A\cup B} c_{AB}(v)/|E_{AB}|
+\end{equation}
+is the share of $A\to B$ edges incident to the busiest employee. We run directed Louvain~\cite{blondel2008fast} on edges alone with five seeds, then report adjusted Rand agreement with department labels and the fraction of cross-department edges that fall inside one community.
+
+\subsection{Path Redundancy and Critical Employees}
+We compute immediate dominators from every source. A reachable pair $(s,t)$ has a backup if $s$ immediately dominates $t$ and $t$ is not forced to use only the direct edge $s\to t$. Removing $v$ disconnects every pair for which $v$ is a strict dominator; the sum of those pairs is reachability criticality. The number of pairs that lose a second disjoint path is backup criticality.
+
+\subsection{Percolation Robustness}
+We remove a fraction $f$ of employees under random orders, static rankings by degree, contacts, betweenness, and path criticality, and adaptive betweenness recomputed every 10 removals. We plot the largest weak component $S(f)$, cross-department reachability divided by the original pair count, and the Schneider index $R$ (area under the curve)~\cite{schneider2011mitigation}. For the undirected projection, $\kappa=\langle k^2\rangle/\langle k\rangle\approx 74.7$, so Molloy--Reed gives $f_c=1-1/(\kappa-1)\approx 0.986$ for random failures.
+
+\subsection{Backup Links via Link Prediction}
+Candidate backups for $(A,B)$ are missing directed edges $a\to b$ with $a\in A$ and $b\in B$. We score the undirected projection with common neighbors, Jaccard, Adamic--Adar, resource allocation, preferential attachment, and NetMF embeddings~\cite{qiu2018netmf}, and check holdout AUC. For selected pairs we add the top $k\in\{0,1,2,5,10,20\}$ candidates under a heuristic ranking, Adamic--Adar, embeddings, random draws, and greedy upper references, then remove the main contact and recount backup pairs.
+
+\subsection{Null Models, Cascades, and SIR}
+Degree-preserving directed rewiring gives a configuration-model null. Department-block rewiring also keeps each employee's edges to every department. Motter--Lai cascades use load $L_i=$ directed betweenness plus reachable in- and out-set sizes, with capacity $C_i=(1+\alpha)L_i(0)$. In the SIR experiments each email edge opens independently with probability $T$. We seed every surviving member of department $A$ and measure the recovered share of department $B$, with and without the main contact. Newman's configuration-model outbreak size is the degree-sequence baseline.
+
+\subsection{Assumptions}
+The graph is static and unweighted. Paths are structural options, not observed message routes. Removals do not create new contacts except in the backup-link experiments. Cascade load is a shortest-path proxy for forwarding work.
+
+\section{Results}
+
+\subsection{Milestone 1 Baseline}
+Many department pairs concentrate contacts on one employee even after we require at least five directed edges (Fig.~\ref{fig:dept_dependence}). Contact and betweenness rankings overlap but disagree for mid-ranked employees. Removing 10\% of employees by contacts keeps 23.9\% of cross-department edges, versus 81.5\% under random removal. Survivor reachability stays much higher than edge retention, which already points to many indirect routes.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/department_dependence_ecdf.png}
+\caption{ECDF of department-pair dependence at minimum edge-support thresholds 1, 5, and 10.}
+\label{fig:dept_dependence}
+\end{figure}
+
+\subsection{Direct Dependence and Path Loss}
+Of 673 ordered department pairs with at least five edges, removing the top employee destroys reachability in 62 pairs and backup paths in 61 pairs. About 0.4\% of backup-carrying employee pairs in those tables are lost. Some pairs with $D_{AB}=1$ lose half their backups (employee 163 for departments 24 with 34/35/36), while many other high-dependence pairs lose none (Fig.~\ref{fig:dep_loss}). Dependence is useful for spotting concentrated contacts, but it does not track path failure closely.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{figures/dependence_vs_loss.png}
+\caption{Direct-tie dependence versus the fraction of backup pairs lost after removing the top employee.}
+\label{fig:dep_loss}
+\end{figure}
+
+\subsection{Critical Employees}
+Backup criticality and betweenness select different people (Table~\ref{tab:critical}, Fig.~\ref{fig:criticality}). Only one of the top 10 backup-critical employees is also in the betweenness top 10; five of the top 20 overlap. Employee 509 causes the largest backup loss (4{,}577 pairs), zero reachability loss, and ranks 88th by betweenness. Employee 5 causes the largest reachability loss and ranks third by betweenness, but only 13th by backup loss. Contact count and degree follow betweenness more closely than either path score.
+
+\begin{table}[htbp]
+\centering
+\caption{Top employees by backup-path damage after one removal. Rank 1 is highest.}
+\label{tab:critical}
+\setlength{\tabcolsep}{3.5pt}
+{\footnotesize
+\begin{tabular}{rrrrrr}
+\toprule
+ID & Dept & Backup lost & Reach lost & Bet.\ rank & Contact rank \\
+\midrule
+509 & 15 & 4577 & 0 & 88 & 239 \\
+160 & 36 & 3166 & 1688 & 1 & 1 \\
+405 & 38 & 2433 & 1734 & 32 & 30 \\
+21 & 9 & 2423 & 811 & 16 & 25 \\
+166 & 36 & 2289 & 0 & 13 & 11 \\
+820 & 5 & 2259 & 910 & 22 & 31 \\
+184 & 15 & 2229 & 0 & 86 & 122 \\
+892 & 38 & 1600 & 0 & 427 & 388 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/criticality.png}
+\caption{Backup loss versus betweenness (left) and reachability loss versus cross-department contacts (right).}
+\label{fig:criticality}
+\end{figure}
+
+\subsection{Communities}
+Directed Louvain finds 7--8 communities across five seeds. In the reference run, 39.8\% of cross-department edges fall inside one community (range 39.8--44.0\%; Fig.~\ref{fig:communities}). Communication groups cut across formal department labels.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{figures/department_communities.png}
+\caption{Department $\times$ community membership for active employees in the reference Louvain run.}
+\label{fig:communities}
+\end{figure}
+
+\subsection{Robustness}
+Fig.~\ref{fig:robustness} shows $S(f)$ and cross-department reachability for $f$ up to 0.5. Random removal keeps a large weak component. The second-component peak is near $f\approx 0.48$, in line with Molloy--Reed $f_c\approx 0.986$. Table~\ref{tab:R} lists Schneider $R$. Betweenness and adaptive betweenness lower cross-reachability $R$ from 0.44 (random) to about 0.29--0.27. Path-criticality targeting is closer to degree targeting on component size.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/robustness.png}
+\caption{Largest weak component (left) and cross-department reachability relative to the original pair count (right). Random curves: mean $\pm 1$ sample s.d., 20 seeds.}
+\label{fig:robustness}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Robustness index $R$ for $f\in[0,0.5]$.}
+\label{tab:R}
+\begin{tabular}{lcc}
+\toprule
+Strategy & $R$ on $S(f)$ & $R$ on cross-reachability \\
+\midrule
+Random & 0.717 & 0.439 \\
+Path criticality & 0.611 & 0.319 \\
+Contacts & 0.602 & 0.312 \\
+Degree & 0.601 & 0.307 \\
+Betweenness & 0.579 & 0.292 \\
+Adaptive betweenness & 0.599 & 0.271 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Null Models}
+Degree-preserving rewiring drops reciprocity from 0.71 to 0.13 and department modularity from 0.30 to about 0, while the backup-path share stays near 0.65 (Fig.~\ref{fig:null}). Department-preserving rewiring keeps modularity and gives almost the same backup share. Most path redundancy comes from the degree sequence. Reciprocity and community structure still look organizational.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/null_models.png}
+\caption{Observed network versus degree-preserving and department-preserving nulls (five rewirings each).}
+\label{fig:null}
+\end{figure}
+
+\subsection{Case Studies and Backup Links}
+For departments $24\to 35$, removing employee 163 leaves all 52 previously reachable pairs reachable, but pairs with two independent paths fall from 26 to 13. For $32\to 14$, removing employee 971 cuts backup pairs only from 602 to 595.
+
+Holdout link prediction favors resource allocation (AUC 0.948) and Adamic--Adar (0.944) over preferential attachment (0.863) and NetMF embeddings (0.852). If the edge budget is spent on one department pair, one Adamic--Adar link restores $24\to 35$ from 13 to 26 backup pairs, matching the greedy upper reference for $k=1$. Spreading ten ranked links across ten pairs left that case unchanged. At larger $k$, greedy can raise backups above the pre-removal count; random additions stay competitive when many weak candidates exist (Fig.~\ref{fig:backups}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/backup_budgets.png}
+\caption{Backup pairs after adding $k$ links and removing the main contact. Random: mean $\pm 1$ s.d., 20 seeds.}
+\label{fig:backups}
+\end{figure}
+
+\subsection{Cascades and Information Spread}
+At capacity tolerance $\alpha=0$, removing the top betweenness or top backup-critical employee causes about 490 secondary overload failures. A random single departure causes none (Fig.~\ref{fig:cascades}). At $\alpha=0.1$, betweenness hubs still cascade widely and employee 163 does not. For $\alpha\geq 0.5$, cascades largely stop.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{figures/cascades.png}
+\caption{Surviving fraction after Motter--Lai cascades versus capacity tolerance $\alpha$.}
+\label{fig:cascades}
+\end{figure}
+
+Under SIR with $T=0.2$, seeding department 24 reaches about 92\% of department 35 on average; after removing employee 163 the mean falls to 67\%, while every surviving pair remains reachable (Fig.~\ref{fig:spreading}). At $T=0.6$ the same removal barely matters. Departments $32\to 14$ change little when employee 971 leaves. The configuration-model baseline is closer to the high-$T$ regime than to low-$T$ department-to-department outcomes on the real graph.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/spreading.png}
+\caption{Recovered share of the target department versus transmissibility $T$ (30 trials). Dotted curves: configuration-model baseline.}
+\label{fig:spreading}
+\end{figure}
+
+\subsection{Limitations}
+Edges have no timestamps or volumes, so some backup paths may be unused in practice. Dominator and cascade analyses treat shortest paths as equal. Greedy backup selection sees the objective; predictors do not. Null models keep degrees (and department blocks in one variant) but not other motifs. SIR seeds whole departments, which is stronger than a single-source rumor.
+
+\section{Conclusion and Future Work}
+High direct dependence often does not mean a department pair fails after its busiest contact leaves. A small set of employees accounts for most path damage, and that set differs from the betweenness ranking. Backup redundancy is largely explained by the degree sequence, while reciprocity, communities, cascades, and low-$T$ spread still show organizational structure. Betweenness attacks and Motter--Lai overload show how hubs affect the whole network; local bridges can cut redundant routes and slow cross-department information flow even when reachability remains.
+
+For organizations, path redundancy and simple spreading checks are more informative than inbox volume alone. A few predicted backup ties on a damaged department pair help more than scattering the same budget across many pairs. Future work could use the temporal email-Eu-core release, weight edges by volume, study simultaneous team departures, and choose backups to maximize robustness $R$ under a fixed introduction budget.
+
+\section{Contributions and Lessons Learned}
+Jiening Yang led network construction, dependence and ranking analyses, community detection, candidate-edge handoff, and shared writing. Yikang Cheng led removal experiments, independent-path evaluation, department-pair validation, the later extensions (criticality, percolation, link-prediction backups, null models, cascades, SIR), and shared writing. Both members set the research questions and interpreted results.
+
+We learned that a strong case-study metric can still be a weak global ranking, that a negative edge-addition result can come from how the budget is split, and that course models (percolation, SIR, configuration models, Motter--Lai) make the email results easier to interpret.
+
+\begin{thebibliography}{00}
+\bibitem{snap-email}
+J.~Leskovec, J.~Kleinberg, and C.~Faloutsos, ``Graph evolution: Densification and shrinking diameters,'' \textit{ACM Trans.\ Knowl.\ Discov.\ Data}, 2007. Data: \url{https://snap.stanford.edu/data/email-Eu-core.html}.
+\bibitem{albert2000error}
+R.~Albert, H.~Jeong, and A.-L.~Barab\'asi, ``Error and attack tolerance of complex networks,'' \textit{Nature}, vol.~406, pp.~378--382, 2000.
+\bibitem{newman2002spread}
+M.~E.~J.~Newman, ``Spread of epidemic disease on networks,'' \textit{Phys.\ Rev.\ E}, vol.~66, 016128, 2002.
+\bibitem{newman2003structure}
+M.~E.~J.~Newman, ``The structure and function of complex networks,'' \textit{SIAM Rev.}, vol.~45, no.~2, pp.~167--256, 2003.
+\bibitem{cohen2000resilience}
+R.~Cohen, K.~Erez, D.~ben-Avraham, and S.~Havlin, ``Resilience of the Internet to random breakdowns,'' \textit{Phys.\ Rev.\ Lett.}, vol.~85, pp.~4626--4628, 2000.
+\bibitem{brandes2001faster}
+U.~Brandes, ``A faster algorithm for betweenness centrality,'' \textit{J.\ Math.\ Sociol.}, vol.~25, no.~2, pp.~163--177, 2001.
+\bibitem{liben2007link}
+D.~Liben-Nowell and J.~Kleinberg, ``The link-prediction problem for social networks,'' \textit{J.\ Amer.\ Soc.\ Inf.\ Sci.\ Technol.}, vol.~58, no.~7, pp.~1019--1031, 2007.
+\bibitem{qiu2018netmf}
+J.~Qiu et al., ``Network embedding as matrix factorization,'' in \textit{Proc.\ WSDM}, 2018, pp.~459--467.
+\bibitem{yin2017local}
+H.~Yin et al., ``Local higher-order graph clustering,'' in \textit{Proc.\ KDD}, 2017, pp.~555--564.
+\bibitem{blondel2008fast}
+V.~D.~Blondel et al., ``Fast unfolding of communities in large networks,'' \textit{J.\ Stat.\ Mech.}, 2008.
+\bibitem{motter2002cascade}
+A.~E.~Motter and Y.-C.~Lai, ``Cascade-based attacks on complex networks,'' \textit{Phys.\ Rev.\ E}, vol.~66, 065102, 2002.
+\bibitem{schneider2011mitigation}
+C.~M.~Schneider et al., ``Mitigation of malicious attacks on networks,'' \textit{Proc.\ Natl.\ Acad.\ Sci.}, vol.~108, no.~10, pp.~3838--3841, 2011.
+\end{thebibliography}
+
+\end{document}

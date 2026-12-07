@@ -1,0 +1,45 @@
+{
+  "molloy_reed": {
+    "mean_degree": 31.9681592039801,
+    "mean_squared_degree": 2386.626865671642,
+    "kappa": 74.65637450199203,
+    "predicted_fc_undirected": 0.9864234425497965,
+    "mean_out_degree": 24.80497512437811,
+    "mean_in_out_product": 1466.1323383084577,
+    "predicted_fc_directed": 0.9830813532474179
+  },
+  "robustness_index": {
+    "adaptive_betweenness": {
+      "largest_weak": 0.5985273631840796,
+      "cross_reachable": 0.2709772000515629
+    },
+    "betweenness": {
+      "largest_weak": 0.5790049751243781,
+      "cross_reachable": 0.2917659044506264
+    },
+    "cross_department_contacts": {
+      "largest_weak": 0.6018308457711443,
+      "cross_reachable": 0.3124678043770246
+    },
+    "degree": {
+      "largest_weak": 0.600955223880597,
+      "cross_reachable": 0.30684264584190984
+    },
+    "path_criticality": {
+      "largest_weak": 0.6106069651741294,
+      "cross_reachable": 0.3191624979728297
+    },
+    "random": {
+      "largest_weak": 0.7167522388059702,
+      "cross_reachable": 0.4389481137959856
+    }
+  },
+  "empirical_fc": {
+    "adaptive_betweenness": 0.42,
+    "betweenness": 0.5,
+    "cross_department_contacts": 0.5,
+    "degree": 0.5,
+    "path_criticality": 0.44,
+    "random": 0.48
+  }
+}
